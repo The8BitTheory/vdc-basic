@@ -2901,3 +2901,6 @@ draw_buf            !fill 64, 0 ; middle bytes of an inverted span (xor_run)
 
 ; also VCL 9 (P2d): with 16 KB common RAM all code and data must be below $4000
 !if * > $4000 { !error "VDC-BASIC v3 endet bei ", *, ", erlaubt bis $3FFF" }
+; $3800-$3FFF belongs to the DBE BASIC extension dbebasic (dungeonboringengine, decision B1-5 of its spec
+; docs/specs/B1-basic-extension.md): VDC-BASIC keeps $1C00-$37FF
+!if * > $3800 { !error "VDC-BASIC v3 ends at ", *, ", allowed up to $37FF ($3800-$3FFF: DBE extension dbebasic)" }

@@ -16,7 +16,7 @@ test/draw/run_draw.py --emu z64k --quick [-c]    # drawing commands in Z64K
 python3 -m unittest discover -s test/ref         # self tests of the reference model test/ref/vdcdraw.py
 ```
 
-Needs `x128` and `c1541` from VICE and Python 3. `bastok.py` tokenises the listings using the keyword table in `BASIC V7.0 VDC.txt` (`--start 0x4001` for programs that run with v3). The runs are headless and in warp mode; the cycle limit is only a guard against hangs.
+Needs `x128` and `c1541` from VICE and Python 3. `bastok.py` tokenises the listings using the keyword table in `BASIC V7.0 VDC.txt` (`--start 0x4001` for programs that run with v3; `--tokens FILE`, repeatable, adds the keywords of another token file in the same format, e.g. `engine/dbebasic.txt` of dungeonboringengine). The runs are headless and in warp mode; the cycle limit is only a guard against hangs.
 
 **v3 runs** (default and `-c`): the disk holds `BOOT` (`boot/boot.bas` with line 50 = `RUN"T"`), `VDCBASIC3` and the test program `T`. The emulator autostarts `BOOT`, which moves the BASIC text to `$4001`, installs VDC-BASIC at `$1C00` and runs `T`. Line 2 of every test checks the version byte at `$1C03`. Lists that must lie below `$4000` use `$1300`, lists above `$4000` use `$A000`.
 

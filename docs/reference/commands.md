@@ -41,7 +41,7 @@ RUN "BOOT"
 
 The boot loader `boot/boot.bas` (on disk as `BOOT`, first file on the disk) runs twice. The first pass sets the start of BASIC text (`$2D/$2E`) to `$4001` and loads itself there with `RUN"BOOT"`; the second pass loads `VDCBASIC3` to `$1C00` (`BLOAD"VDCBASIC3",B0,U8`), installs it with `SYS 7168`, checks the version byte at `$1C03` and ends with `NEW`. Replace its last line with `50 RUN"PROGRAM"` to start a program afterwards. A program can check that this has happened: `IF PEEK(46)<>64 THEN PRINT "RUN"CHR$(34)"BOOT"CHR$(34)" FIRST":END`.
 
-The extension occupies `$1C00`–`$2EE9` (4842 bytes; everything up to `$3FFF` is reserved), BASIC programs start at `$4001`, and the installation prints `VDC BASIC V3 INSTALLED`. It stays active until reset. After installation the new keywords are recognised when a line is entered, so they can no longer be part of a variable name (`ATTRIB`, `DISPLAY`, `SYNC` will not work).
+The extension occupies `$1C00`–`$2EE9` (4842 bytes; everything up to `$37FF` is reserved, `$3800`–`$3FFF` belongs to the DBE BASIC extension `dbebasic`), BASIC programs start at `$4001`, and the installation prints `VDC BASIC V3 INSTALLED`. It stays active until reset. After installation the new keywords are recognised when a line is entered, so they can no longer be part of a variable name (`ATTRIB`, `DISPLAY`, `SYNC` will not work).
 
 **`GRAPHIC 1` to `GRAPHIC 4` must not be used**: the VIC bitmap (`$2000`–`$3FFF`) and its colour memory (`$1C00`–`$1FFF`) overwrite VDC-BASIC. `GRAPHIC 0` and `GRAPHIC 5` are fine, `GRAPHIC CLR` is not. `tools/mkboot.py` writes a C128 boot sector that runs `BOOT` at power-on. Programs compiled with Blitz! must use runtime image 2 (load address `$4001`); see the README.
 
@@ -503,7 +503,7 @@ For programs that add their own machine code.
 |---|---|
 | `$1300`–`$1BFF` | (v3) Free for the program: lists that must lie below `$4000` |
 | `$1C00`–`$1C0F` | (v3) Header: `$1C00` `JMP install`, `$1C03` version, `$1C04` threshold T of `RXV`, `$1C06`/`$1C07` and `$1C08`/`$1C09` results of `RXV`, rest reserved |
-| `$1C10`–`$3FFF` | (v3) Code and variables (currently up to `$2EE9`), including the state of `VDM` (5 bytes) and a 64-byte buffer for inverted spans |
+| `$1C10`–`$37FF` | (v3) Code and variables (currently up to `$2EE9`), including the state of `VDM` (5 bytes) and a 64-byte buffer for inverted spans |
 | `$02FC`, `$030C`–`$0311` | BASIC vectors taken over (function call, tokenise, list, execute) |
 | `$0A`–`$14`, `$26`–`$2A` | Work bytes of `VCL`, `VMS`, `VMP`, `VDL`/`VDR`/`VDB` (v3) |
 | `$3F`/`$40`, `$77`/`$78` | List and target pointers |

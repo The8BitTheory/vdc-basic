@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Tokenise a BASIC 7.0 + VDC-BASIC text listing into a C128 PRG.
 
-usage: bastok.py [--start ADDR] in.bas out.prg
+usage: bastok.py [--start ADDR] [--tokens FILE]... in.bas out.prg
 
 --start: address of the first line (default $1C01; $4001 for VDC-BASIC v3 programs).
 ADDR may be decimal, 0x4001 or $4001.
+--tokens: an additional token file in the same format as "BASIC V7.0 VDC.txt" (e.g. the
+keywords of another extension); may be given more than once. Its keywords are added to
+the table; a keyword that is already defined with other bytes is an error.
 
 Lines starting with '#' and empty lines are skipped. Letters are case-insensitive
 and become unshifted PETSCII. {n} inside a string inserts the byte n (decimal).
@@ -17,10 +20,11 @@ TOKENFILE = os.path.join(HERE, "..", "BASIC V7.0 VDC.txt")
 START = 0x1C01
 
 
-def load_tokens():
-    toks = {}
+def load_tokens(path=TOKENFILE, toks=None):
+    if toks is None:
+        toks = {}
     seen_header = False
-    for line in open(TOKENFILE, encoding="latin-1"):
+    for line in open(path, encoding="latin-1"):
         line = line.strip()
         if line == "ExOpcodes":
             break
@@ -30,7 +34,10 @@ def load_tokens():
         if not line or line.startswith("#"):
             continue
         parts = line.split(";")
-        toks[parts[0].upper()] = bytes.fromhex(parts[1])
+        word, value = parts[0].upper(), bytes.fromhex(parts[1])
+        if toks.get(word, value) != value:
+            sys.exit("%s: %s already defined as %s" % (path, word, toks[word].hex()))
+        toks[word] = value
     toks["GO"] = b"\xcb"
     return toks
 
@@ -89,13 +96,19 @@ def tokenize_line(text, toks, maxlen):
 def main():
     global START
     args = sys.argv[1:]
-    if args and args[0] == "--start":
-        START = int(args[1].replace("$", "0x"), 0)
+    extra = []
+    while args and args[0] in ("--start", "--tokens") and len(args) > 1:
+        if args[0] == "--start":
+            START = int(args[1].replace("$", "0x"), 0)
+        else:
+            extra.append(args[1])
         args = args[2:]
     if len(args) != 2:
-        sys.exit("usage: bastok.py [--start ADDR] in.bas out.prg")
+        sys.exit("usage: bastok.py [--start ADDR] [--tokens FILE]... in.bas out.prg")
     src, dst = args
     toks = load_tokens()
+    for path in extra:
+        load_tokens(path, toks)
     maxlen = max(map(len, toks))
     prg = bytearray([START & 255, START >> 8])
     addr = START

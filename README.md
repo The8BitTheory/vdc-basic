@@ -16,7 +16,8 @@ The guide, its listings and the reference describe v3. Every listing of the guid
 |---|---|
 | `$1300`–`$1BFF` | free (e.g. for lists that must lie below `$4000`) |
 | `$1C00`–`$1C0F` | header with fixed addresses: `$1C00` `JMP install` (`SYS 7168`), `$1C03` version (`$30` = v3.0), `$1C04` block fill threshold T of `RXV` (default 2, measured on real hardware), `$1C06`/`$1C07` address behind the end token of the last `RXV` stream, `$1C08`/`$1C09` VRAM address behind the last byte `RXV` wrote or skipped, the rest reserved |
-| `$1C10`–`$2EE9` | code and variables of VDC-BASIC; up to `$3FFF` is reserved for it |
+| `$1C10`–`$2EE9` | code and variables of VDC-BASIC; up to `$37FF` is reserved for it |
+| `$3800`–`$3FFF` | reserved for the DBE BASIC extension `dbebasic` (dungeonboringengine), which chains its hooks in front of VDC-BASIC |
 | `$4000` | 0 (the byte before the program text) |
 | `$4001`– | BASIC program, or a Blitz! program with runtime image 2 |
 
@@ -63,7 +64,7 @@ This writes `vdcbasic3.bin` into the current directory (`acme -l build/vdcbasic3
 
 Things to know before changing the code:
 
-- **Size.** The code must end below `$4000`, where BASIC ROM and the program text begin; an assertion at the end of the source checks this. v3 occupies `$1C00`–`$2EE9`; 4374 bytes are left.
+- **Size.** The code must end below `$3800`: `$3800`–`$3FFF` belongs to the DBE BASIC extension `dbebasic`, and `$4000` is where BASIC ROM and the program text begin; assertions at the end of the source check both. v3 occupies `$1C00`–`$2EE9`; 2326 bytes are left.
 - **Load address and header.** `* = $1c00` near the top of the source, followed by the 16-byte header. Its addresses are an interface (programs `PEEK` and `POKE` them); assertions check that every field stays where it is.
 - **BASIC ROM.** Parts of the code run with the BASIC ROM mapped in and must therefore stay below `$4000`; the macro `vdclib_assert_below_basic_rom` checks this at assembly time.
 - **Token order.** Token `$FE $3A` is a placeholder and must stay in the table so that the later tokens keep their numbers. `VDL`, `VDR`, `VDB` (`$FE $3E`–`$FE $40`) were reserved before `RXV` (`$FE $41`) was added, `VDM` came last (`$FE $42`); assertions check the positions of `RXV` and `VDM`.
